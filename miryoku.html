@@ -1,0 +1,674 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="魅力タイプ診断">
+<meta property="og:description" content="50の質問と生年月日から、あなたの魅力タイプがわかります。">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}</style>
+<title>魅力タイプ診断</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&family=Zen+Old+Mincho:wght@600;900&display=swap">
+<style>
+:root {
+  --bg: #f6f5f2;
+  --surface: #ffffff;
+  --fg: #2a2733;
+  --muted: #77727f;
+  --line: #e4e1e8;
+  --accent: #b0466a;
+  --accent-soft: #f6e4ea;
+  --t-ou: #c58b2a;    /* 王様 */
+  --t-ko: #e06f4f;    /* 子供 */
+  --t-ki: #a65aa6;    /* 貴族 */
+  --t-sh: #2f6f9e;    /* 社長 */
+  --t-ga: #3f8a6a;    /* 学者 */
+  --g-en: #c2577f;    /* 縁 */
+  --g-tomi: #8a6d2e;  /* 富 */
+  --g-hika: #d08a12;  /* 光 */
+  --line-green: #06c755;
+  --font-display: "Zen Old Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif;
+  --font-body: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #18161c; --surface: #221f27; --fg: #ece9f0; --muted: #a29dab; --line: #36323d;
+    --accent: #e27c9d; --accent-soft: #3a2630;
+    --t-ou: #e0ab4f; --t-ko: #f08b6d; --t-ki: #c486c4; --t-sh: #6aa6d4; --t-ga: #6fbf98;
+    --g-en: #e889aa; --g-tomi: #cfae62; --g-hika: #f2b544;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #18161c; --surface: #221f27; --fg: #ece9f0; --muted: #a29dab; --line: #36323d;
+  --accent: #e27c9d; --accent-soft: #3a2630;
+  --t-ou: #e0ab4f; --t-ko: #f08b6d; --t-ki: #c486c4; --t-sh: #6aa6d4; --t-ga: #6fbf98;
+  --g-en: #e889aa; --g-tomi: #cfae62; --g-hika: #f2b544;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.75;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 56px;
+}
+.wrap { max-width: 560px; margin: 0 auto; display: grid; gap: 24px; }
+h1, h2 { font-family: var(--font-display); font-weight: 900; text-wrap: balance; margin: 0; line-height: 1.35; }
+h1 { font-size: clamp(28px, 7vw, 38px); letter-spacing: .02em; }
+.eyebrow { font-size: 12px; letter-spacing: .14em; color: var(--accent); font-weight: 700; }
+.lead { color: var(--muted); margin: 0; }
+.card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
+  padding: 24px; display: grid; gap: 20px;
+}
+label.field { display: grid; gap: 6px; font-size: 14px; color: var(--muted); }
+input[type="text"] {
+  font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line);
+  border-radius: 12px; padding: 12px 14px; width: 100%;
+}
+input[type="text"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.scale { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; font-size: 12px; color: var(--muted); text-align: center; }
+.scale b { display: block; font-size: 18px; color: var(--fg); font-family: var(--font-display); }
+.types { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font-size: 13px; padding: 4px 12px; border-radius: 999px; border: 1px solid currentColor; font-weight: 700; }
+button { font: inherit; cursor: pointer; }
+.btn {
+  border: 0; border-radius: 999px; padding: 14px 22px; font-weight: 700;
+  background: var(--accent); color: #fff; font-size: 16px;
+}
+.btn.ghost { background: transparent; color: var(--muted); border: 1px solid var(--line); }
+.btn:focus-visible, .choice:focus-visible, .link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.link { background: none; border: 0; color: var(--muted); padding: 6px 0; text-decoration: underline; text-underline-offset: 3px; font-size: 14px; }
+
+/* question */
+.progress { display: grid; gap: 8px; }
+.progress-top { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.bar { height: 6px; background: var(--line); border-radius: 999px; overflow: hidden; }
+.bar > i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 999px; transition: width .25s ease; }
+.qnum { font-family: var(--font-display); font-size: 14px; color: var(--accent); letter-spacing: .08em; }
+.qtext { font-size: clamp(19px, 5vw, 22px); font-weight: 700; line-height: 1.6; margin: 0; min-height: 3.2em; text-wrap: pretty; }
+.choices { display: grid; gap: 10px; }
+.choice {
+  display: flex; align-items: center; gap: 14px; text-align: left;
+  border: 1px solid var(--line); background: var(--bg); color: var(--fg);
+  border-radius: 14px; padding: 14px 16px; font-size: 16px; transition: border-color .15s, background .15s;
+}
+.choice .n {
+  flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+  border: 1px solid var(--line); font-family: var(--font-display); font-weight: 900; font-size: 15px;
+}
+.choice:hover { border-color: var(--accent); }
+.choice[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.choice[aria-pressed="true"] .n { background: var(--accent); color: #fff; border-color: var(--accent); }
+.qfoot { display: flex; justify-content: space-between; align-items: center; }
+
+/* result */
+.result-head { display: grid; gap: 6px; text-align: center; padding-block: 8px; }
+.result-name { font-family: var(--font-display); font-weight: 900; font-size: clamp(44px, 14vw, 64px); line-height: 1.1; }
+.result-pct { font-size: 15px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.bars { display: grid; gap: 12px; }
+.brow { display: grid; grid-template-columns: 3.2em 1fr 3.6em; gap: 10px; align-items: center; font-variant-numeric: tabular-nums; }
+.brow .lbl { font-weight: 700; }
+.brow .track { height: 14px; background: var(--line); border-radius: 999px; overflow: hidden; }
+.brow .track > i { display: block; height: 100%; border-radius: 999px; }
+.brow .val { text-align: right; font-size: 14px; color: var(--muted); }
+.brow.top .val { color: var(--fg); font-weight: 700; }
+.note { font-size: 13px; color: var(--muted); margin: 0; }
+.chart { margin: 0; display: grid; gap: 4px; justify-items: center; }
+.chart svg { width: 100%; max-width: 380px; height: auto; overflow: visible; }
+.chart figcaption { text-align: center; }
+.radar-grid { fill: none; stroke: var(--line); stroke-width: 1; }
+.radar-axis { stroke: var(--line); stroke-width: 1; }
+.radar-tick { fill: var(--muted); font-size: 10px; font-variant-numeric: tabular-nums; }
+.radar-shape { fill: var(--accent); fill-opacity: .18; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; }
+.radar-name { font-family: var(--font-display); font-weight: 900; font-size: 16px; }
+.radar-val { fill: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.desc { display: grid; gap: 14px; border-top: 1px solid var(--line); padding-top: 20px; }
+.desc h3 { font-family: var(--font-display); font-size: 20px; margin: 0; }
+.desc h3 small { font-size: 13px; color: var(--muted); font-family: var(--font-body); font-weight: 500; margin-left: 6px; }
+.desc p { margin: 0; }
+.credit { font-size: 12px; color: var(--muted); text-align: center; margin: 0; }
+.birth-title { font-size: clamp(22px, 6vw, 28px); }
+.bf { border: 0; margin: 0; padding: 0; display: grid; gap: 12px; min-width: 0; }
+.bf legend { font-weight: 700; padding: 0; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+.tag { font-size: 11px; font-weight: 700; border-radius: 999px; padding: 1px 9px; letter-spacing: .04em; }
+.tag.req { background: var(--accent); color: #fff; }
+.tag.opt { border: 1px solid var(--line); color: var(--muted); }
+.date-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.sel { display: inline-flex; align-items: center; gap: 6px; }
+.sel select {
+  font: inherit; font-size: 17px; color: var(--fg); background: var(--bg);
+  border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; min-width: 4.6em;
+  font-variant-numeric: tabular-nums;
+}
+.sel select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.sel select:disabled { opacity: .45; }
+#by { min-width: 6.4em; }
+@media (max-width: 420px) {
+  .date-row { gap: 6px; }
+  .sel { gap: 3px; }
+  .sel select { padding: 10px 6px; min-width: 3.6em; font-size: 16px; }
+  #by { min-width: 5.4em; }
+}
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; max-width: 360px; }
+.seg button { border: 0; background: var(--bg); color: var(--fg); padding: 11px 6px; font-weight: 700; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-checked="true"] { background: var(--accent); color: #fff; }
+.seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.time24 { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.hint { font-size: 13px; color: var(--muted); margin: 0; }
+.tip { font-size: 13px; margin: 0; background: var(--accent-soft); border-radius: 12px; padding: 12px 14px; line-height: 1.7; }
+.err { font-size: 13px; color: var(--accent); font-weight: 700; margin: 0; }
+.birth-line { font-size: 13px; color: var(--muted); }
+.combo { display: inline-flex; justify-self: center; align-items: baseline; gap: 10px; font-family: var(--font-display); font-weight: 900; font-size: 22px; padding: 6px 18px; border: 1px solid var(--line); border-radius: 999px; }
+.combo .x { color: var(--muted); font-size: 16px; }
+.gsec { display: grid; gap: 14px; border-top: 1px solid var(--line); padding-top: 20px; }
+.gsec h3 { font-family: var(--font-display); font-size: 20px; margin: 0; }
+.gsec p { margin: 0; }
+.gtrio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.gcell { display: grid; justify-items: center; gap: 4px; padding: 14px 6px; border-radius: 14px; border: 1px solid var(--line); color: var(--muted); }
+.gcell b { font-family: var(--font-display); font-size: 30px; line-height: 1.1; }
+.gcell span { font-size: 12px; }
+.gcell.on { border-width: 2px; color: var(--fg); background: var(--surface); }
+.lock { position: relative; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); background: var(--bg); }
+.lock-blur { padding: 20px 18px; display: grid; gap: 10px; filter: blur(5px); user-select: none; opacity: .7; }
+.lock-blur p { margin: 0; }
+.lock-over { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 8px; padding: 16px; text-align: center; background: color-mix(in srgb, var(--bg) 55%, transparent); }
+.lock-ic { font-size: 30px; line-height: 1; }
+.lock-over b { font-size: 16px; }
+.lock-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-size: 13px; text-align: left; }
+.lock-list li::before { content: "✓ "; color: var(--line-green); font-weight: 700; }
+.line-box { display: grid; gap: 10px; }
+.btn.line { background: var(--line-green); color: #fff; text-align: center; text-decoration: none; display: block; }
+.btn.line.off { background: var(--line); color: var(--muted); cursor: default; }
+.line-note { font-size: 13px; color: var(--muted); margin: 0; }
+.line-note a { color: var(--fg); }
+@media (prefers-reduced-motion: reduce) { .bar > i { transition: none; } }
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <!-- スタート -->
+  <section id="start" class="card" aria-labelledby="t-start">
+    <div class="eyebrow">CHECK SHEET · 全50問</div>
+    <h1 id="t-start">魅力タイプ診断</h1>
+    <p class="lead">50の質問に、いまの自分にどれくらい当てはまるかを4段階で答えてください。王様・子供・貴族・社長・学者の5タイプのうち、あなたの魅力がいちばん強く出ているタイプがわかります。</p>
+    <div class="scale" aria-label="回答の目安">
+      <div><b>1</b>全然ない</div>
+      <div><b>2</b>ほとんどない</div>
+      <div><b>3</b>割とそう</div>
+      <div><b>4</b>かなりそう</div>
+    </div>
+    <div class="types" id="typeChips"></div>
+    <label class="field" for="nameInput">お名前（結果に表示されます・空欄でもOK）
+      <input type="text" id="nameInput" maxlength="20" placeholder="例）まる" autocomplete="off">
+    </label>
+    <div class="row">
+      <button class="btn" id="startBtn" type="button">診断をはじめる</button>
+      <button class="link" id="resumeBtn" type="button" hidden>前回の続きから</button>
+    </div>
+  </section>
+
+  <!-- 質問 -->
+  <section id="quiz" class="card" hidden aria-live="polite">
+    <div class="progress">
+      <div class="progress-top"><span id="progLabel">1 / 50</span><span id="progPct">0%</span></div>
+      <div class="bar"><i id="progBar"></i></div>
+    </div>
+    <div class="qnum" id="qnum">Q1</div>
+    <p class="qtext" id="qtext"></p>
+    <div class="choices" id="choices"></div>
+    <div class="qfoot">
+      <button class="link" id="backBtn" type="button">← 前の質問</button>
+      <button class="link" id="nextBtn" type="button" hidden>結果を見る →</button>
+    </div>
+  </section>
+
+  <!-- 生年月日・出生時間 -->
+  <section id="birth" class="card" hidden aria-labelledby="t-birth">
+    <div class="eyebrow">LAST STEP · あと少しで結果です</div>
+    <h2 class="birth-title" id="t-birth">最後に、生まれた日を教えてください</h2>
+
+    <fieldset class="bf">
+      <legend>生年月日 <span class="tag req">必須</span></legend>
+      <div class="date-row">
+        <label class="sel"><select id="by" aria-label="生まれた年（西暦）"></select><span>年</span></label>
+        <label class="sel"><select id="bm" aria-label="生まれた月"></select><span>月</span></label>
+        <label class="sel"><select id="bd" aria-label="生まれた日"></select><span>日</span></label>
+      </div>
+      <p class="err" id="birthErr" role="alert" hidden></p>
+    </fieldset>
+
+    <fieldset class="bf">
+      <legend>生まれた時間 <span class="tag opt">任意</span></legend>
+      <div class="seg" id="ampm" role="radiogroup" aria-label="午前・午後">
+        <button type="button" role="radio" data-v="am">午前</button>
+        <button type="button" role="radio" data-v="pm">午後</button>
+        <button type="button" role="radio" data-v="">わからない</button>
+      </div>
+      <div class="date-row" id="timeRow">
+        <label class="sel"><select id="th" aria-label="生まれた時"></select><span>時</span></label>
+        <label class="sel"><select id="tm" aria-label="生まれた分"></select><span>分</span></label>
+        <span class="time24" id="time24"></span>
+      </div>
+      <p class="hint">夜中の12時は「午前0時」、お昼の12時は「午後0時」で入れてください。</p>
+      <p class="err" id="timeErr" role="alert" hidden></p>
+      <p class="tip">出生時間は入れなくても診断できます。ただ、時間がないと結果にズレが出る場合があります。より確実な結果を知りたい方は、母子手帳などで生まれた時間を確認してから入れるのがおすすめです。</p>
+    </fieldset>
+
+    <div class="row">
+      <button class="btn" id="toResultBtn" type="button">診断結果を見る</button>
+      <button class="link" id="birthBackBtn" type="button">← 質問に戻る</button>
+    </div>
+  </section>
+
+  <!-- 結果 -->
+  <section id="result" class="card" hidden aria-labelledby="t-result">
+    <div class="result-head">
+      <div class="eyebrow" id="resultWho">あなたの魅力タイプ</div>
+      <h2 class="result-name" id="t-result">—</h2>
+      <div class="combo" id="combo"></div>
+      <div class="result-pct" id="resultPct"></div>
+      <div class="birth-line" id="birthLine"></div>
+    </div>
+    <figure class="chart" aria-label="5タイプの割合（五角形グラフ）">
+      <svg id="radar" viewBox="0 0 360 340" role="img"></svg>
+      <figcaption class="note">得意を伸ばすほど五角形はいびつになります。とがっている方向が、あなたの魅力です。</figcaption>
+    </figure>
+    <div class="bars" id="bars" hidden></div>
+    <p class="note" id="tieNote" hidden></p>
+    <article class="desc" id="desc"></article>
+    <section class="gsec" aria-labelledby="t-group">
+      <div class="eyebrow">誕生日からわかるタイプ</div>
+      <h3 id="t-group">—</h3>
+      <div class="gtrio" id="gtrio"></div>
+      <p id="gteaser"></p>
+    </section>
+
+    <div class="lock" aria-label="LINEで読める続き">
+      <div class="lock-blur" aria-hidden="true">
+        <p>あなたが得意なこと、魅力がいちばん輝く過ごし方、ブレやすいタイミングと、相性のいい相手のタイプがわかります。</p>
+        <p>理想のパートナー像、デートで大事にしていること、恋愛でのあなたの一面、すれ違いやすいときの気持ち。</p>
+        <p>最後に、ふたつのタイプをかけ合わせたあなただけのおすすめをまとめています。</p>
+      </div>
+      <div class="lock-over">
+        <div class="lock-ic" aria-hidden="true">🔒</div>
+        <b id="lockTitle">続きはLINEで受け取れます</b>
+        <ul class="lock-list">
+          <li>得意なこと・魅力が輝くコツ</li>
+          <li>ブレやすいとき・相性のいい相手</li>
+          <li>理想のパートナー・デートで大事なこと</li>
+          <li>恋愛でのあなた・すれ違いやすいとき</li>
+          <li id="lockAdvice">あなたへのおすすめ</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="line-box">
+      <a class="btn line" id="lineBtn" href="#" target="_blank" rel="noopener">🔒 続きをLINEで受け取る（無料）</a>
+      <p class="line-note" id="lineNote">ボタンを押すとLINEが開いて、メッセージが入った状態になります。そのまま<b>送信</b>してください。まだ友だちになっていない方は、先に<a id="lineAdd" href="#" target="_blank" rel="noopener">こちらから友だち追加</a>してから押してください。</p>
+    </div>
+
+    <div class="row">
+      <button class="btn ghost" id="restartBtn" type="button">最初からやり直す</button>
+    </div>
+  </section>
+  <p class="credit">魅力タイプ診断（魅力ラボ）のチェックシート・講座テキストをもとに作成</p>
+</div>
+
+<script>
+const TYPES = [
+  { name: "王様", color: "--t-ou" },
+  { name: "子供", color: "--t-ko" },
+  { name: "貴族", color: "--t-ki" },
+  { name: "社長", color: "--t-sh" },
+  { name: "学者", color: "--t-ga" },
+];
+const DESC = [
+  { star: "自我の星", lead: "自分を表現すること自体が、あなたのエネルギーの源です。自分の意思とセンスで動き、独自の世界観で人を惹きつけます。" },
+  { star: "本能の星", lead: "自由と楽しさが、あなたの原動力です。気分と直感で動き、ゼロから新しいものを生み出します。" },
+  { star: "感情の星", lead: "信頼できる人との心地よい関係が、あなたの原動力です。気配りとサービス精神で、深い人脈を育てます。" },
+  { star: "理性の星", lead: "求められることに応えて、大きなことを成し遂げるのが、あなたの原動力です。チームを動かし、認められることで輝きます。" },
+  { star: "知性の星", lead: "学びと成長、目標達成が、あなたの原動力です。興味のあることに没頭して深め、結果を出します。" },
+];
+const CHOICES = ["全然ない", "ほとんどない", "割とそう", "かなりそう"];
+// [質問, 1〜4を選んだときの点数]。10問ずつ 王様→子供→貴族→社長→学者（チェックシートの配点そのまま）
+const Q = [
+  ["自分の「こうしたい」というアイデアや意見がどんどん出てくる", [1,3,6,9]],
+  ["プライドが高く、負けず嫌いである", [0,2,5,9]],
+  ["自分のわがままが原因で、人とトラブルになったことがある", [1,5,8,12]],
+  ["人から嫉妬されたり、嫌われたりすることが多い", [1,4,7,11]],
+  ["人から自分だけ特別扱いを受けることが多い", [1,3,6,10]],
+  ["目立ちたがり屋の人を見るとザワザワする", [1,3,6,10]],
+  ["芸能人やアイドルなど、人前に出る仕事に憧れがある、もしくは就いている", [1,3,6,10]],
+  ["顔やスタイルなどの外見を褒められることが、他の人と比べて多い", [0,2,5,9]],
+  ["自分の中に、独自の美意識や世界観がある", [0,2,5,9]],
+  ["よく自撮りをする", [1,5,8,12]],
+  ["つい面白いことを言いたくなってしまう", [1,3,6,10]],
+  ["予定をキッチリ立てるよりも、その時の気分でやることを決めたい", [0,2,5,9]],
+  ["責任がある仕事や、出世にはあまり興味がない", [1,3,6,9]],
+  ["旅行の計画などは自分で決めるより人が決めてくれたほうが楽だ", [1,3,6,10]],
+  ["自分の意思で、何かしらの創作活動をしていたことがある", [1,3,6,10]],
+  ["真面目に働いていない。もしくは真面目に働かない人を見るとザワザワする", [1,3,6,10]],
+  ["アーティストやデザイナーなど、センスを活かす仕事に憧れる、もしくは就いている", [1,3,6,10]],
+  ["独特だとか変わっていると言われることが、他の人と比べて多い", [0,2,4,8]],
+  ["人に怒られることが何よりも苦手で、怒っている人を見るのもイヤ", [0,2,4,8]],
+  ["活字よりも映像や音楽が好きだ", [1,4,7,11]],
+  ["自分は人に影響されやすいと感じる", [0,2,4,8]],
+  ["作り込まれた世界観があるものに惹かれる", [1,3,5,9]],
+  ["サービス精神が旺盛である", [1,3,5,9]],
+  ["自分が好きになった人には大体好かれる", [1,3,5,9]],
+  ["狭く深い関係性の人だけと時間を過ごしたい", [0,2,4,8]],
+  ["人の輪を乱すような人を見るとザワザワする", [1,3,5,9]],
+  ["セレブ婚やパートナーシップに憧れがある、もしくはしている", [1,2,4,8]],
+  ["センスを褒められることが、他の人と比べて多い", [1,3,5,9]],
+  ["自分の意見を押し通すよりも人に合わせることが多い", [1,3,5,9]],
+  ["リーダーシップを取ることや目立つことには興味がない", [1,4,7,11]],
+  ["尊敬する人の中に、歴史上の人物や起業家など「世界を変えた」人がいる", [1,4,7,11]],
+  ["人生とは何かを成し遂げるものだと思っている", [1,3,6,10]],
+  ["学級委員や生徒会や部長などのリーダー格に自ら名乗り出たことがある", [1,4,7,11]],
+  ["人に正論をぶつけてトラブルになることがある", [1,3,6,10]],
+  ["上下関係や役割がはっきりしている人間関係の中にいると落ち着く", [1,3,6,10]],
+  ["自己肯定感が低い人を見るとザワザワする", [1,3,6,10]],
+  ["経営者や政治家、何かの代表など、名前が残る仕事に憧れがある", [1,4,7,11]],
+  ["仕事っぷりを褒められることが、他の人と比べて多い", [0,2,5,9]],
+  ["勝ち負けや目標があるほうが燃える", [1,3,6,10]],
+  ["好きだけど人に評価されないことより、人に評価されることがしたい", [1,4,7,11]],
+  ["自分が興味を持ったことに対してはとことん深く調べる", [0,2,4,8]],
+  ["一人で何かに没頭している時間が一番幸せだ", [1,3,6,9]],
+  ["何かを選ぶときはしっかりリサーチと比較検討してから決める", [1,3,6,9]],
+  ["見えない壁がある、人に一線を越えさせないと言われることがある", [1,4,7,11]],
+  ["具体的な目標を立て、地道に努力して実現した経験がある", [1,3,6,9]],
+  ["目標を決めるときは選択肢の中のトップを狙うことが多い", [1,3,6,9]],
+  ["自分の成長を自分自身で感じるときが一番うれしい", [1,3,6,9]],
+  ["知識量を褒められることが、他の人と比べて多い", [1,3,6,9]],
+  ["何か思いついてもすぐに行動には移さずじっくり検討する", [1,3,6,9]],
+  ["ニュースなどの他人の話には、あまり興味がない", [1,3,6,10]],
+];
+
+// answers: 1〜4 の配列（50個）。シートと同じく合計点→割合(小数1桁)→最大のタイプ（同点なら先の順）
+function score(answers) {
+  const sums = [0, 0, 0, 0, 0];
+  answers.forEach((a, i) => { sums[Math.floor(i / 10)] += Q[i][1][a - 1]; });
+  const total = sums.reduce((x, y) => x + y, 0) || 1;
+  const pct = sums.map(s => Math.round(s / total * 1000) / 10);
+  const max = Math.max(...sums);
+  const top = sums.indexOf(max);
+  const ties = sums.map((s, i) => s === max ? i : -1).filter(i => i >= 0);
+  return { sums, pct, top, ties };
+}
+
+const $ = id => document.getElementById(id);
+const KEY = "miryoku-shindan-v1";
+let state = { name: "", answers: Array(50).fill(0), idx: 0 };
+
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+function load() {
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.answers) && s.answers.length === 50) return s; } catch (e) {}
+  return null;
+}
+function clearSaved() { try { localStorage.removeItem(KEY); } catch (e) {} }
+
+function show(id) { ["start", "quiz", "birth", "result"].forEach(s => $(s).hidden = s !== id); window.scrollTo({ top: 0 }); }
+
+TYPES.forEach(t => {
+  const c = document.createElement("span");
+  c.className = "chip"; c.textContent = t.name; c.style.color = `var(${t.color})`;
+  $("typeChips").appendChild(c);
+});
+
+CHOICES.forEach((label, i) => {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "choice"; b.dataset.v = i + 1;
+  b.innerHTML = `<span class="n">${i + 1}</span><span>${label}</span>`;
+  b.addEventListener("click", () => answer(i + 1));
+  $("choices").appendChild(b);
+});
+
+function renderQ() {
+  const i = state.idx;
+  const done = state.answers.filter(a => a > 0).length;
+  $("progLabel").textContent = `${i + 1} / 50`;
+  $("progPct").textContent = `${Math.round(done / 50 * 100)}%`;
+  $("progBar").style.width = `${done / 50 * 100}%`;
+  $("qnum").textContent = `Q${i + 1}`;
+  $("qtext").textContent = Q[i][0];
+  document.querySelectorAll(".choice").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.v) === state.answers[i])));
+  $("backBtn").style.visibility = i === 0 ? "hidden" : "visible";
+  $("nextBtn").hidden = !state.answers.every(a => a > 0);
+}
+
+let busy = false;
+function answer(v) {
+  if (busy) return;
+  state.answers[state.idx] = v; save(); renderQ();
+  busy = true;
+  setTimeout(() => {
+    busy = false;
+    const nextEmpty = state.answers.findIndex((a, j) => a === 0 && j > state.idx);
+    const anyEmpty = state.answers.findIndex(a => a === 0);
+    if (state.idx < 49 && state.answers[state.idx + 1] === 0) { state.idx++; renderQ(); }
+    else if (nextEmpty >= 0) { state.idx = nextEmpty; renderQ(); }
+    else if (anyEmpty >= 0) { state.idx = anyEmpty; renderQ(); }
+    else showBirth();
+    save();
+  }, 220);
+}
+
+const GI = "201101201102101102102201102201201101201102101102102201102201";
+const GK = "001111001100111100110011110011001111001100111100110011110011";
+const R0 = 10;
+const GROUPS = [
+  { key: "en",     name: "縁", read: "えん",   color: "--g-en", catch: "「一緒にいること」が、いちばんの愛情表現です。", metaphor: "例えるなら植物。毎日の愛情を受けて、気持ちが育っていきます。" },
+  { key: "tomi",   name: "富", read: "とみ",   color: "--g-tomi", catch: "恋愛でも、自分のペースと自分の世界を大切にします。", metaphor: "例えるなら機械。かまいすぎず、信頼して任せてくれる関係で力を発揮します。" },
+  { key: "hikari", name: "光", read: "ひかり", color: "--g-hika", catch: "恋愛にも、自由と刺激を求めます。", metaphor: "例えるなら野生動物。本能と直感で恋をします。" },
+];
+function dayIndex(y, m, d) {
+  const n = Math.round((Date.UTC(y, m - 1, d) - Date.UTC(1900, 0, 1)) / 86400000);
+  return (((n + R0) % 60) + 60) % 60;
+}
+function birthGroup(b, t) {
+  const shift = t && t.ampm === "pm" && t.h >= 11 ? 1 : 0;
+  const i = dayIndex(b.y, b.m, b.d + shift);
+  return { gi: Number(GI[i]), goal: GK[i] === "1" };
+}
+
+const pad2 = n => String(n).padStart(2, "0");
+function fillSelect(sel, items, placeholder) {
+  sel.innerHTML = `<option value="">${placeholder}</option>` + items.map(([v, l]) => `<option value="${v}">${l}</option>`).join("");
+}
+const NOW_Y = new Date().getFullYear();
+fillSelect($("by"), Array.from({ length: NOW_Y - 1920 + 1 }, (_, i) => NOW_Y - i).map(y => [y, y]), "----");
+fillSelect($("bm"), Array.from({ length: 12 }, (_, i) => [i + 1, i + 1]), "--");
+fillSelect($("th"), Array.from({ length: 12 }, (_, i) => [i, i]), "--");
+fillSelect($("tm"), Array.from({ length: 60 }, (_, i) => [i, pad2(i)]), "--");
+function daysIn(y, m) { return new Date(y || 2000, m || 1, 0).getDate(); }
+function refillDays() {
+  const keep = $("bd").value;
+  const n = daysIn(Number($("by").value), Number($("bm").value));
+  fillSelect($("bd"), Array.from({ length: n }, (_, i) => [i + 1, i + 1]), "--");
+  if (keep && Number(keep) <= n) $("bd").value = keep;
+}
+refillDays();
+
+let ampm = "";
+function setAmpm(v) {
+  ampm = v;
+  document.querySelectorAll("#ampm button").forEach(b => b.setAttribute("aria-checked", String(b.dataset.v === v)));
+  $("th").disabled = $("tm").disabled = !v;
+  $("timeErr").hidden = true;
+  updateTime24();
+}
+document.querySelectorAll("#ampm button").forEach(b => b.addEventListener("click", () => setAmpm(b.dataset.v)));
+function updateTime24() {
+  const h = $("th").value, m = $("tm").value;
+  $("time24").textContent = ampm && h !== "" ? `（24時間表記で ${pad2(Number(h) + (ampm === "pm" ? 12 : 0))}:${m === "" ? "--" : pad2(m)}）` : "";
+}
+$("th").addEventListener("change", updateTime24);
+$("tm").addEventListener("change", updateTime24);
+["by", "bm"].forEach(id => $(id).addEventListener("change", refillDays));
+["by", "bm", "bd"].forEach(id => $(id).addEventListener("change", () => { $("birthErr").hidden = true; }));
+
+function showBirth() {
+  const b = state.birth, t = state.time;
+  if (b) { $("by").value = b.y; $("bm").value = b.m; refillDays(); $("bd").value = b.d; }
+  setAmpm(t ? t.ampm : "");
+  if (t) { $("th").value = t.h; $("tm").value = t.min ?? ""; updateTime24(); }
+  $("birthErr").hidden = true;
+  show("birth");
+}
+
+$("toResultBtn").addEventListener("click", () => {
+  const y = Number($("by").value), m = Number($("bm").value), d = Number($("bd").value);
+  if (!y || !m || !d) {
+    $("birthErr").textContent = "生年月日（年・月・日）をすべて選んでください。";
+    $("birthErr").hidden = false; return;
+  }
+  if (new Date(y, m - 1, d) > new Date()) {
+    $("birthErr").textContent = "未来の日付になっています。生年月日を確認してください。";
+    $("birthErr").hidden = false; return;
+  }
+  let time = null;
+  if (ampm) {
+    if ($("th").value === "") {
+      $("timeErr").textContent = "「時」を選んでください。わからない場合は「わからない」を選んでください。";
+      $("timeErr").hidden = false; return;
+    }
+    time = { ampm, h: Number($("th").value), min: $("tm").value === "" ? null : Number($("tm").value) };
+  }
+  state.birth = { y, m, d };
+  state.time = time;
+  save();
+  showResult();
+});
+$("birthBackBtn").addEventListener("click", () => { state.idx = 49; renderQ(); show("quiz"); });
+
+function birthText() {
+  const b = state.birth; if (!b) return "";
+  const t = state.time;
+  const time = t ? `${t.ampm === "am" ? "午前" : "午後"}${t.h}時${t.min == null ? "" : pad2(t.min) + "分"}` : "出生時間 未入力";
+  return `${b.y}年${b.m}月${b.d}日生まれ・${time}`;
+}
+
+function showResult() {
+  const r = score(state.answers);
+  $("resultWho").textContent = state.name ? `${state.name}さんの魅力タイプ` : "あなたの魅力タイプ";
+  $("t-result").textContent = TYPES[r.top].name;
+  $("t-result").style.color = `var(${TYPES[r.top].color})`;
+  $("resultPct").textContent = `${TYPES[r.top].name}タイプ ${r.pct[r.top].toFixed(1)}%`;
+  $("birthLine").textContent = birthText();
+  const bg = birthGroup(state.birth, state.time), G = GROUPS[bg.gi];
+  $("combo").innerHTML = `<span style="color:var(${TYPES[r.top].color})">${TYPES[r.top].name}</span><span class="x">×</span><span style="color:var(${G.color})">${G.name}</span>`;
+  $("t-group").innerHTML = `あなたは<span style="color:var(${G.color})">${G.name}</span>タイプ`;
+  $("gtrio").innerHTML = GROUPS.map((g, i) => `<div class="gcell${i === bg.gi ? " on" : ""}" style="${i === bg.gi ? `border-color:var(${g.color})` : ""}"><b style="color:var(${g.color})">${g.name}</b><span>${g.read}</span></div>`).join("");
+  $("gteaser").textContent = `${G.catch}${G.metaphor}`;
+  $("lockAdvice").textContent = `${TYPES[r.top].name}×${G.name}のあなたへのおすすめ`;
+  setLine(`【魅力タイプ診断】${TYPES[r.top].name}×${G.name}`);
+  const bars = $("bars"); bars.innerHTML = "";
+  const maxPct = Math.max(...r.pct) || 1;
+  TYPES.forEach((t, i) => {
+    const row = document.createElement("div");
+    row.className = "brow" + (i === r.top ? " top" : "");
+    row.innerHTML = `<span class="lbl" style="color:var(${t.color})">${t.name}</span>
+      <span class="track"><i style="width:${r.pct[i] / maxPct * 100}%;background:var(${t.color})"></i></span>
+      <span class="val">${r.pct[i].toFixed(1)}%</span>`;
+    bars.appendChild(row);
+  });
+  if (r.ties.length > 1) {
+    $("tieNote").hidden = false;
+    $("tieNote").textContent = `${r.ties.map(i => TYPES[i].name).join("・")}が同点です。どちらの魅力も同じくらい強く出ています。`;
+  } else $("tieNote").hidden = true;
+  drawRadar(r);
+  $("desc").innerHTML = descHTML(r.top);
+  show("result");
+}
+
+function descHTML(i) {
+  const d = DESC[i], t = TYPES[i];
+  return `<h3 style="color:var(${t.color})">あなたは${t.name}タイプ<small>${d.star}</small></h3>
+    <p>${d.lead}</p>`;
+}
+
+// 結果の続きを受け取る公式LINE（@から始まるID）。空のあいだはボタンを押せない
+const LINE_ID = "@535fknuk";
+function setLine(msg) {
+  const btn = $("lineBtn");
+  if (!LINE_ID) {
+    btn.removeAttribute("href"); btn.classList.add("off");
+    btn.textContent = "LINEは準備中です";
+    $("lineNote").hidden = true;
+    return;
+  }
+  btn.href = `https://line.me/R/oaMessage/${encodeURIComponent(LINE_ID)}/?${encodeURIComponent(msg)}`;
+  $("lineAdd").href = `https://line.me/R/ti/p/${encodeURIComponent(LINE_ID)}`;
+}
+
+// 五角形グラフ（上から時計回りに 王様→子供→貴族→社長→学者）
+function drawRadar(r) {
+  const svg = $("radar"), cx = 180, cy = 175, R = 110;
+  const maxPct = Math.max(...r.pct);
+  const scaleMax = Math.max(30, Math.ceil(maxPct / 10) * 10);
+  const pt = (i, v) => {
+    const a = -Math.PI / 2 + i * 2 * Math.PI / 5;
+    return [cx + Math.cos(a) * R * v, cy + Math.sin(a) * R * v];
+  };
+  const poly = v => [0, 1, 2, 3, 4].map(i => pt(i, v).map(n => n.toFixed(1)).join(",")).join(" ");
+  let s = "";
+  for (let g = 10; g <= scaleMax; g += 10) {
+    s += `<polygon class="radar-grid" points="${poly(g / scaleMax)}"/>`;
+    const [, y] = pt(0, g / scaleMax);
+    s += `<text class="radar-tick" x="${cx + 4}" y="${(y + 11).toFixed(1)}">${g}%</text>`;
+  }
+  for (let i = 0; i < 5; i++) { const [x, y] = pt(i, 1); s += `<line class="radar-axis" x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/>`; }
+  const shape = r.pct.map((p, i) => pt(i, p / scaleMax).map(n => n.toFixed(1)).join(",")).join(" ");
+  s += `<polygon class="radar-shape" points="${shape}"/>`;
+  r.pct.forEach((p, i) => {
+    const [x, y] = pt(i, p / scaleMax);
+    s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${i === r.top ? 6 : 4}" style="fill:var(${TYPES[i].color})"/>`;
+  });
+  TYPES.forEach((t, i) => {
+    const [x, y] = pt(i, 1.2);
+    const anchor = Math.abs(x - cx) < 5 ? "middle" : x > cx ? "start" : "end";
+    const dy = i === 0 ? -14 : (i === 2 || i === 3) ? 10 : 0;
+    s += `<text class="radar-name" x="${x.toFixed(1)}" y="${(y + dy).toFixed(1)}" text-anchor="${anchor}" style="fill:var(${t.color})">${t.name}</text>`;
+    s += `<text class="radar-val" x="${x.toFixed(1)}" y="${(y + dy + 16).toFixed(1)}" text-anchor="${anchor}">${r.pct[i].toFixed(1)}%</text>`;
+  });
+  svg.innerHTML = s;
+}
+
+$("startBtn").addEventListener("click", () => {
+  state = { name: $("nameInput").value.trim(), answers: Array(50).fill(0), idx: 0, birth: null, time: null };
+  save(); renderQ(); show("quiz");
+});
+$("resumeBtn").addEventListener("click", () => {
+  const s = load(); if (!s) return;
+  state = s; if ($("nameInput").value.trim()) state.name = $("nameInput").value.trim();
+  if (state.answers.every(a => a > 0)) { if (state.birth) showResult(); else showBirth(); }
+  else { renderQ(); show("quiz"); }
+});
+$("backBtn").addEventListener("click", () => { if (state.idx > 0) { state.idx--; save(); renderQ(); } });
+$("nextBtn").addEventListener("click", showBirth);
+$("restartBtn").addEventListener("click", () => {
+  clearSaved(); $("nameInput").value = ""; $("resumeBtn").hidden = true; show("start");
+});
+document.addEventListener("keydown", e => {
+  if ($("quiz").hidden) return;
+  if (["1", "2", "3", "4"].includes(e.key)) answer(Number(e.key));
+  if (e.key === "ArrowLeft") $("backBtn").click();
+});
+
+const saved = load();
+if (saved && saved.answers.some(a => a > 0)) {
+  $("resumeBtn").hidden = false;
+  if (saved.name) $("nameInput").value = saved.name;
+}
+</script>
+
+</body>
+</html>
