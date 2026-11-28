@@ -188,6 +188,17 @@ button { font: inherit; cursor: pointer; }
 .btn.line.off { background: var(--line); color: var(--muted); cursor: default; }
 .line-note { font-size: 13px; color: var(--muted); margin: 0; }
 .line-note a { color: var(--fg); }
+.line-pc { display: none; gap: 12px; border-top: 1px dashed var(--line); padding-top: 16px; }
+.qr-lead { font-size: 14px; font-weight: 700; margin: 0; }
+.qr-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.qr-card { margin: 0; display: grid; gap: 8px; justify-items: center; text-align: center; font-size: 12px; color: var(--muted); }
+.qr-card b { display: block; color: var(--fg); font-size: 13px; margin-bottom: 2px; }
+.qr { background: #fff; padding: 10px; border-radius: 12px; line-height: 0; }
+.qr svg { width: 150px; height: 150px; display: block; }
+@media (hover: hover) and (pointer: fine) {
+  .line-pc { display: grid; }
+  .line-box:not(.qr-failed) #lineBtn, .line-box:not(.qr-failed) #lineNote { display: none; }
+}
 @media (prefers-reduced-motion: reduce) { .bar > i { transition: none; } }
 </style>
 
@@ -313,6 +324,13 @@ button { font: inherit; cursor: pointer; }
     <div class="line-box">
       <a class="btn line" id="lineBtn" href="#" target="_blank" rel="noopener">🔒 続きをLINEで受け取る（無料）</a>
       <p class="line-note" id="lineNote">ボタンを押すとLINEが開いて、メッセージが入った状態になります。そのまま<b>送信</b>してください。まだ友だちになっていない方は、先に<a id="lineAdd" href="#" target="_blank" rel="noopener">こちらから友だち追加</a>してから押してください。</p>
+      <div class="line-pc" id="linePc">
+        <p class="qr-lead">パソコンで見ている方は、スマホのカメラでQRコードを読み取ってください。</p>
+        <div class="qr-row">
+          <figure class="qr-card"><div class="qr" id="qrMsg"></div><figcaption><b>結果を受け取る</b>読み取るとLINEが開いて、メッセージが入った状態になります。そのまま送信してください。</figcaption></figure>
+          <figure class="qr-card"><div class="qr" id="qrAdd"></div><figcaption><b>まだ友だちでない方</b>先にこちらで友だち追加してから、左のQRコードを読み取ってください。</figcaption></figure>
+        </div>
+      </div>
     </div>
 
     <div class="row">
@@ -322,6 +340,7 @@ button { font: inherit; cursor: pointer; }
   <p class="credit">魅力タイプ診断（魅力ラボ）のチェックシート・講座テキストをもとに作成</p>
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
 const TYPES = [
   { name: "王様", color: "--t-ou" },
@@ -607,6 +626,14 @@ function setLine(msg) {
   }
   btn.href = `https://line.me/R/oaMessage/${encodeURIComponent(LINE_ID)}/?${encodeURIComponent(msg)}`;
   $("lineAdd").href = `https://line.me/R/ti/p/${encodeURIComponent(LINE_ID)}`;
+  try {
+    const svg = url => { const q = qrcode(0, "M"); q.addData(url); q.make(); return q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); };
+    $("qrMsg").innerHTML = svg(btn.href);
+    $("qrAdd").innerHTML = svg($("lineAdd").href);
+  } catch (e) {
+    $("linePc").hidden = true;
+    document.querySelector(".line-box").classList.add("qr-failed");
+  }
 }
 
 // 五角形グラフ（上から時計回りに 王様→子供→貴族→社長→学者）
