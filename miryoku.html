@@ -132,6 +132,7 @@ button { font: inherit; cursor: pointer; }
 .desc h3 { font-family: var(--font-display); font-size: 20px; margin: 0; }
 .desc h3 small { font-size: 13px; color: var(--muted); font-family: var(--font-body); font-weight: 500; margin-left: 6px; }
 .desc p { margin: 0; }
+.time-note { font-size: 13px; color: var(--muted); margin: 10px 0 0; }
 .credit { font-size: 12px; color: var(--muted); text-align: center; margin: 0; }
 .birth-title { font-size: clamp(22px, 6vw, 28px); }
 .bf { border: 0; margin: 0; padding: 0; display: grid; gap: 12px; min-width: 0; }
@@ -224,6 +225,7 @@ button { font: inherit; cursor: pointer; }
       <button class="btn" id="startBtn" type="button">診断をはじめる</button>
       <button class="link" id="resumeBtn" type="button" hidden>前回の続きから</button>
     </div>
+    <p class="time-note">所要時間 約5分</p>
   </section>
 
   <!-- 質問 -->
@@ -337,7 +339,7 @@ button { font: inherit; cursor: pointer; }
       <button class="btn ghost" id="restartBtn" type="button">最初からやり直す</button>
     </div>
   </section>
-  <p class="credit">魅力タイプ診断（魅力ラボ）のチェックシート・講座テキストをもとに作成</p>
+  <p class="credit">© まる公式</p>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
